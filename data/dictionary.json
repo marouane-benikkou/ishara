@@ -1,0 +1,351 @@
+{
+  "updated": "2026-12-26",
+  "note": "لا يوجد قاموس عمومي كامل للغة الإشارة المغربية. كل كلمة هنا مدخل حقيقي، وخانة الفيديو تبقى فارغة حتى يساهم أحد بمقطع حقيقي لها. الكلمات التي تحمل sign مرتبطة بإشارة يستطيع التطبيق التعرف عليها بالكاميرا.",
+  "categories": [
+    "التحيات",
+    "الأساسيات",
+    "العائلة",
+    "الصحة",
+    "الأرقام",
+    "الأسئلة",
+    "الإدارة"
+  ],
+  "entries": [
+    {
+      "id": "marhaba",
+      "ar": "مرحبا",
+      "cat": "التحيات",
+      "speak": "مرحبا",
+      "video": null,
+      "sign": "hello"
+    },
+    {
+      "id": "ila-liqaa",
+      "ar": "إلى اللقاء",
+      "cat": "التحيات",
+      "speak": "إلى اللقاء",
+      "video": null,
+      "sign": "bye"
+    },
+    {
+      "id": "shukran",
+      "ar": "شكرا",
+      "cat": "التحيات",
+      "speak": "شكرا بزاف",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "afwan",
+      "ar": "عفوا",
+      "cat": "التحيات",
+      "speak": "عفوا",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "min-fadlik",
+      "ar": "من فضلك",
+      "cat": "التحيات",
+      "speak": "عافاك",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "sabah",
+      "ar": "صباح الخير",
+      "cat": "التحيات",
+      "speak": "صباح الخير",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "namm",
+      "ar": "نعم",
+      "cat": "الأساسيات",
+      "speak": "إيه، نعم",
+      "video": null,
+      "sign": "yes"
+    },
+    {
+      "id": "la",
+      "ar": "لا",
+      "cat": "الأساسيات",
+      "speak": "لا",
+      "video": null,
+      "sign": "no"
+    },
+    {
+      "id": "hasanan",
+      "ar": "حسناً",
+      "cat": "الأساسيات",
+      "speak": "واخا، حسنا",
+      "video": null,
+      "sign": "ok"
+    },
+    {
+      "id": "ana",
+      "ar": "أنا",
+      "cat": "الأساسيات",
+      "speak": "أنا",
+      "video": null,
+      "sign": "me"
+    },
+    {
+      "id": "anta",
+      "ar": "أنت",
+      "cat": "الأساسيات",
+      "speak": "أنت",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "maa",
+      "ar": "ماء",
+      "cat": "الأساسيات",
+      "speak": "الما",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "makla",
+      "ar": "أكل",
+      "cat": "الأساسيات",
+      "speak": "الماكلة",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "hammam",
+      "ar": "حمام",
+      "cat": "الأساسيات",
+      "speak": "الحمام",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "musaada",
+      "ar": "مساعدة",
+      "cat": "الأساسيات",
+      "speak": "المساعدة",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "tawaquf",
+      "ar": "توقف",
+      "cat": "الأساسيات",
+      "speak": "توقف",
+      "video": null,
+      "sign": "stop"
+    },
+    {
+      "id": "la-afham",
+      "ar": "لا أفهم",
+      "cat": "الأساسيات",
+      "speak": "ما فهمتش",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "aicd",
+      "ar": "أعد من فضلك",
+      "cat": "الأساسيات",
+      "speak": "عاود عافاك",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "ummi",
+      "ar": "أم",
+      "cat": "العائلة",
+      "speak": "الأم",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "abi",
+      "ar": "أب",
+      "cat": "العائلة",
+      "speak": "الأب",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "akh",
+      "ar": "أخ",
+      "cat": "العائلة",
+      "speak": "الأخ",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "ukht",
+      "ar": "أخت",
+      "cat": "العائلة",
+      "speak": "الأخت",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "tifl",
+      "ar": "طفل",
+      "cat": "العائلة",
+      "speak": "الولد",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "tabib",
+      "ar": "طبيب",
+      "cat": "الصحة",
+      "speak": "الطبيب",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "dawa",
+      "ar": "دواء",
+      "cat": "الصحة",
+      "speak": "الدوا",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "alam",
+      "ar": "ألم",
+      "cat": "الصحة",
+      "speak": "الألم",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "mustachfa",
+      "ar": "مستشفى",
+      "cat": "الصحة",
+      "speak": "المستشفى",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "tab",
+      "ar": "تعب",
+      "cat": "الصحة",
+      "speak": "التعب",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "wahid",
+      "ar": "واحد",
+      "cat": "الأرقام",
+      "speak": "واحد",
+      "video": null,
+      "sign": "me"
+    },
+    {
+      "id": "ithnan",
+      "ar": "اثنان",
+      "cat": "الأرقام",
+      "speak": "جوج",
+      "video": null,
+      "sign": "two"
+    },
+    {
+      "id": "thalatha",
+      "ar": "ثلاثة",
+      "cat": "الأرقام",
+      "speak": "تلاتة",
+      "video": null,
+      "sign": "three"
+    },
+    {
+      "id": "ayna",
+      "ar": "أين",
+      "cat": "الأسئلة",
+      "speak": "فين",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "mata",
+      "ar": "متى",
+      "cat": "الأسئلة",
+      "speak": "إمتى",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "kam",
+      "ar": "كم",
+      "cat": "الأسئلة",
+      "speak": "شحال",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "limatha",
+      "ar": "لماذا",
+      "cat": "الأسئلة",
+      "speak": "علاش",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "kayfa",
+      "ar": "كيف",
+      "cat": "الأسئلة",
+      "speak": "كيفاش",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "wathiga",
+      "ar": "وثيقة",
+      "cat": "الإدارة",
+      "speak": "الوثيقة",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "bitaqa",
+      "ar": "بطاقة",
+      "cat": "الإدارة",
+      "speak": "البطاقة",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "imda",
+      "ar": "إمضاء",
+      "cat": "الإدارة",
+      "speak": "الإمضاء",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "choubbak",
+      "ar": "شباك",
+      "cat": "الإدارة",
+      "speak": "الشباك",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "marid",
+      "ar": "مريض",
+      "cat": "الصحة",
+      "speak": "مريض",
+      "video": null,
+      "sign": null
+    },
+    {
+      "id": "ahtaj",
+      "ar": "أحتاج",
+      "cat": "الأساسيات",
+      "speak": "محتاج",
+      "video": null,
+      "sign": null
+    }
+  ]
+}

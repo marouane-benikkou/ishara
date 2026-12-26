@@ -1,0 +1,55 @@
+{
+  "updated": "2026-12-26",
+  "note": "دروس قصيرة مبنية على مداخل القاموس الموجودة. التمرين بالكاميرا متاح فقط للإشارات الموجودة في قائمة الإشارات المدعومة.",
+  "lessons": [
+    {
+      "id": "greetings",
+      "ar": "التحيات",
+      "desc": "أول ما تحتاجه في أي لقاء: مرحبا، إلى اللقاء، شكرا.",
+      "steps": [
+        { "type": "word", "id": "marhaba" },
+        { "type": "word", "id": "ila-liqaa" },
+        { "type": "word", "id": "shukran" },
+        { "type": "practice", "sign": "hello" },
+        { "type": "practice", "sign": "bye" }
+      ]
+    },
+    {
+      "id": "yes-no",
+      "ar": "نعم ولا",
+      "desc": "جوابان قصيران يفتحان كل حوار: نعم ولا، وحسناً.",
+      "steps": [
+        { "type": "word", "id": "namm" },
+        { "type": "word", "id": "la" },
+        { "type": "word", "id": "hasanan" },
+        { "type": "practice", "sign": "yes" },
+        { "type": "practice", "sign": "no" },
+        { "type": "practice", "sign": "ok" }
+      ]
+    },
+    {
+      "id": "numbers",
+      "ar": "الأرقام",
+      "desc": "واحد، اثنان، ثلاثة بالإشارة. مفيدة في الثمن والعدد.",
+      "steps": [
+        { "type": "word", "id": "wahid" },
+        { "type": "word", "id": "ithnan" },
+        { "type": "word", "id": "thalatha" },
+        { "type": "practice", "sign": "me" },
+        { "type": "practice", "sign": "two" },
+        { "type": "practice", "sign": "three" }
+      ]
+    },
+    {
+      "id": "hospital",
+      "ar": "في المستشفى",
+      "desc": "كلمات تحتاجها في المستشفى. الفيديو لسه بانتظار مساهمة، والعبارات الجاهزة متوفرة في قسم الطوارئ.",
+      "steps": [
+        { "type": "word", "id": "tabib" },
+        { "type": "word", "id": "dawa" },
+        { "type": "word", "id": "alam" },
+        { "type": "word", "id": "mustachfa" }
+      ]
+    }
+  ]
+}
