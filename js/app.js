@@ -542,6 +542,16 @@ function wireServiceWorker() {
   navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
     console.warn('[ishara] sw', err && err.message);
   });
+  // تحديث بلا بقاء على نسخة قديمة: إن جاء عامل خدمة جديد، أعِد التحميل مرة واحدة.
+  let hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) { hadController = true; return; } // أول تثبيت، لا حاجة لإعادة التحميل
+    if (sessionStorage.getItem('ishara-reloaded') === '1') return;
+    sessionStorage.setItem('ishara-reloaded', '1');
+    location.reload();
+  });
+  setTimeout(() => sessionStorage.removeItem('ishara-reloaded'), 4000);
+
   navigator.serviceWorker.addEventListener('message', (event) => {
     const d = event.data || {};
     if (d.type === 'precache-result') {
