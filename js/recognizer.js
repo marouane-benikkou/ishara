@@ -137,9 +137,9 @@ export function classifyHand(lm) {
     return { id: 'three' };
   }
 
-  // 7) سبابة مرفوعة (أنا).
+  // 7) سبابة واحدة (واحد).
   if (index === 1 && middle === 0 && ring === 0 && pinky === 0) {
-    return { id: 'me' };
+    return { id: 'one' };
   }
 
   // 8) قبضة (لا).

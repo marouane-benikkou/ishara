@@ -1,17 +1,52 @@
 /* views.js — القاموس، الطوارئ، تعلّم، والمساهمة. */
 
 import { data, signById, wordById, normalizeAr } from './store.js';
-import { esc, speakOrWarn, toast, githubIssueUrl, REPO } from './ui.js';
+import { esc, speakOrWarn, toast, githubIssueUrl, REPO, handDiagram } from './ui.js';
+
+/* مصادر عمومية حقيقية للغة الإشارة المغربية. كل رابط هنا فُتح وتحقّق منه. */
+const SOURCES = [
+  {
+    url: 'https://lsm.umi.ac.ma/',
+    title: 'قاموس لغة الإشارة المغربية — جامعة مولاي إسماعيل بمكناس',
+    desc: 'قاموس رقمي بفيديوهات، أنجز بتعاون بين كلية العلوم بمكناس ومركز الفتح لتعليم وتأهيل الأطفال والشباب الصم بمكناس. يغطي منطقة مكناس.'
+  },
+  {
+    url: 'https://data.mendeley.com/datasets/23phgyt3mt/1',
+    title: 'مجموعة بيانات MoSL — 2199 مقطعاً',
+    desc: 'مقاطع لكلمات معزولة في لغة الإشارة المغربية (حروف، أرقام، ضمائر، أيام، تعابير شائعة)، سجّلها صمّ من جمعية الشروق للصم وضعاف السمع بورزازات. منشورة برخصة CC BY 4.0 على Mendeley Data.'
+  },
+  {
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12828366/',
+    title: 'الورقة العلمية التي تصف مجموعة MoSL',
+    desc: 'Ben Zaid et al., Data in Brief 64:112395 (2025): كيف سُجّلت المقاطع وصُنّفت، وما حدودها.'
+  },
+  {
+    url: 'https://yadiloghti.neocities.org/',
+    title: '«لغتي يدي» — موقع تعلّم',
+    desc: 'أساسيات لغة الإشارة المغربية بفئات (العائلة، الأبجدية، الأرقام، العواطف).'
+  },
+  {
+    url: 'https://social.gov.ma/insertion-sociale/%d9%85%d8%b4%d8%b1%d9%88%d8%b9-%d9%85%d8%b9%d9%8a%d8%b1%d8%a9-%d9%84%d8%ba%d8%a9-%d8%a7%d9%84%d8%a5%d8%b4%d8%a7%d8%b1%d8%a9-%d8%a7%d9%84%d9%85%d8%ba%d8%b1%d8%a8%d9%8a%d8%a9/',
+    title: 'مشروع معيرة لغة الإشارة المغربية — وزارة التضامن والإدماج الاجتماعي',
+    desc: 'السياق الرسمي: لغة الإشارة المغربية غير ممعيرة وطنياً، وتوجد ورشة لمعيرتها وإعداد قاموس إشاري.'
+  }
+];
+
+function sourcesBlock() {
+  return `
+    <section class="card">
+      <h2>أين تتعلم الحركة فعلاً</h2>
+      <p class="small">الوصف المكتوب لا يعلّم حركة. هذه مصادر عمومية حقيقية فيها فيديوهات لغة الإشارة المغربية، لا علاقة لنا بها ولا نتحكم في محتواها:</p>
+      <ul class="sources">
+        ${SOURCES.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a><span>${esc(s.desc)}</span></li>`).join('')}
+      </ul>
+      <p class="tiny muted">هذه روابط خارجية: تفتح في تبويب جديد، ولا نرسل معها أي شيء عنك.</p>
+    </section>`;
+}
 
 /* ================================ القاموس ================================ */
 
 const dictState = { q: '', cat: 'الكل' };
-
-const CAT_ICONS = {
-  hospital: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>',
-  police: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.4 19 6v5.9c0 4.2-3 7.4-7 8.6-4-1.2-7-4.4-7-8.6V6l7-2.6Z"/></svg>',
-  admin: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6.5 20V9.2L12 5.4l5.5 3.8V20M10 20v-4.6h4V20"/></svg>'
-};
 
 function entryCard(entry) {
   const sign = entry.sign ? signById(entry.sign) : null;
@@ -29,10 +64,13 @@ function entryCard(entry) {
       ${entry.video
         ? '<span class="badge ok">فيديو مساهم به</span>'
         : '<span class="badge wait">بانتظار مساهمة</span>'}
-      ${sign ? `<div class="small muted">إشارة يدعمها التعرف بالكاميرا: ${esc(sign.ar)} — ${esc(sign.hand)}</div>` : ''}
+      ${entry.video
+        ? ''
+        : '<div class="small muted">بلا مقطع، هذه الكلمة لا تعلّم الحركة. الوصف النصي لا يكفي، ولهذا لا نكتب وصفاً بدل الفيديو.</div>'}
+      ${sign ? `<div class="small muted">الكاميرا تتعرف على وضع «${esc(sign.ar)}» وتكتب هذه الكلمة.</div>` : ''}
       <div class="entry-actions">
         <button class="btn small secondary" type="button" data-say="${esc(entry.speak || entry.ar)}">انطق</button>
-        ${sign ? `<button class="btn small secondary" type="button" data-practice="${esc(sign.id)}">تدرّب بالكاميرا</button>` : ''}
+        ${sign ? `<button class="btn small secondary" type="button" data-practice="${esc(sign.id)}">جرّب الوضع بالكاميرا</button>` : ''}
         ${!entry.video ? `<a class="btn small secondary" href="${githubIssueUrl(`مقطع إشارة: ${entry.ar}`, `الكلمة: ${entry.ar}\n\nسأرفق مقطعاً قصيراً: خلفية بسيطة، إشارة واحدة، 3 إلى 6 ثوان.`)}" target="_blank" rel="noopener">ساهم بمقطع</a>` : ''}
       </div>
     </article>`;
@@ -78,9 +116,9 @@ export const dictionaryView = {
     return `
       <div class="view-head">
         <h1>القاموس</h1>
-        <p class="lede">مداخل حقيقية، وخانات فيديو تنتظر مساهمات. لا يوجد قاموس عمومي كامل للغة الإشارة المغربية، ولهذا يبدأ هذا القاموس من المجتمع.</p>
+        <p class="lede">أرشيف الكلمات الذي يبنيه المجتمع: كل كلمة مدخل حقيقي، وكل مقطع يُضاف بعد المراجعة. لا يوجد قاموس مكتمل للغة الإشارة المغربية، ولهذا يبدأ هذا القاموس من الناس.</p>
       </div>
-      <div class="notice info small">كل مدخل بلا مقطع مكتوب عليه «بانتظار مساهمة». لن نضع فيديو ليس لإشارة حقيقية، ولا رسوماً تلقائية بدل الفيديو.</div>
+      <div class="notice info small">لا يوجد في هذا القاموس أي مقطع فيديو بعد (0 من ${data.dict.entries.length})، وكل مدخل مكتوب عليه «بانتظار مساهمة». لن نضع وصفاً نصياً مكان الفيديو: الوصف لا يعلّم حركة. أما تعلّم الحركة فعلاً فله باب في <a href="#/learn">قسم تعلّم</a> بمصادر عمومية حقيقية.</div>
       <div class="search">
         <input id="dict-q" type="search" placeholder="ابحث بكلمة عربية…" aria-label="ابحث في القاموس">
       </div>
@@ -111,6 +149,12 @@ export const dictionaryView = {
 };
 
 /* ================================ الطوارئ ================================ */
+
+const CAT_ICONS = {
+  hospital: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>',
+  police: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.4 19 6v5.9c0 4.2-3 7.4-7 8.6-4-1.2-7-4.4-7-8.6V6l7-2.6Z"/></svg>',
+  admin: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6.5 20V9.2L12 5.4l5.5 3.8V20M10 20v-4.6h4V20"/></svg>'
+};
 
 export const emergencyView = {
   render() {
@@ -185,9 +229,9 @@ export const learnView = {
     return `
       <div class="view-head">
         <h1>تعلّم</h1>
-        <p class="lede">دروس قصيرة مبنية على مداخل القاموس الموجودة. التمرين بالكاميرا متاح فقط للإشارات العشر المدعومة.</p>
+        <p class="lede">دروس قصيرة على مداخل القاموس، وتمرين بالكاميرا حيث يوجد وضع يد يمكن التحقق منه.</p>
       </div>
-      <div class="notice warn small">الفيديو التعليمي لكل كلمة غير متوفر بعد، لأن أحداً لم يساهم بمقاطع. الدروس هنا تعتمد على الوصف المكتوب، وعلى التمرين بالكاميرا حيث يمكن.</div>
+      <div class="notice warn small">لا يوجد في القاموس أي فيديو بعد، والوصف المكتوب لا يعلّم حركة. لذلك: التمرين بالكاميرا هنا يخص <strong>أوضاع اليد العشرة</strong> فقط (وليست إشارات مغربية موثقة)، أما تعلّم الإشارات المغربية الحقيقية فله مصادر عمومية في آخر الصفحة.</div>
       ${lessons.map((lesson) => `
         <section class="card">
           <h2>${esc(lesson.ar)}</h2>
@@ -202,24 +246,31 @@ export const learnView = {
                   ${w.video ? '' : '<span class="badge wait">الفيديو بانتظار مساهمة</span>'}
                   <div class="row" style="margin-top:6px">
                     <button class="btn small secondary" type="button" data-say="${esc(w.speak || w.ar)}">انطق</button>
-                    ${sign ? `<button class="btn small secondary" type="button" data-practice="${esc(sign.id)}">تدرّب</button>` : ''}
+                    ${sign ? `<button class="btn small secondary" type="button" data-practice="${esc(sign.id)}">تدرّب على الوضع</button>` : ''}
                   </div>
                 </li>`;
               }
               const sign = signById(step.sign);
               if (!sign) return '';
-              return `<li><strong>تمرين: ${esc(sign.ar)} → ${esc(sign.meaning)}</strong>
-                <div class="small muted">${esc(sign.hand)}</div>
+              return `<li>
+                <div class="row" style="gap:10px;align-items:center">
+                  <span class="pose-diagram" aria-hidden="true">${handDiagram(sign.pose)}</span>
+                  <span>
+                    <strong>تمرين: ${esc(sign.ar)} → «${esc(sign.meaning)}»</strong>
+                    <span class="pose-note">${esc(sign.hand)}</span>
+                  </span>
+                </div>
                 <div class="row" style="margin-top:6px">
-                  <button class="btn small" type="button" data-practice="${esc(sign.id)}">افتح الكاميرا للتدرّب</button>
+                  <button class="btn small" type="button" data-practice="${esc(sign.id)}">افتح الكاميرا وأدِّ «${esc(sign.meaning)}»</button>
                 </div>
               </li>`;
             }).join('')}
           </ol>
         </section>`).join('')}
+      ${sourcesBlock()}
       <div class="card">
         <h3>لماذا الدروس قليلة؟</h3>
-        <p class="small">لأن الدروس تُبنى على ما هو موجود فعلاً: كلمات في القاموس وإشارات يستطيع التطبيق التحقق منها. كلما ساهم الناس بمقاطع، اتسعت الدروس. <a href="#/contribute">ساهم بإشارة</a>.</p>
+        <p class="small">لأن الدروس تُبنى على ما هو موجود فعلاً: كلمات في القاموس، وأوضاع يد يستطيع التطبيق التحقق منها. كلما ساهم الناس بمقاطع، اتسعت الدروس واقتربت من لغة الإشارة المغربية الحقيقية. <a href="#/contribute">ساهم بإشارة</a>.</p>
       </div>
     `;
   },
@@ -245,16 +296,16 @@ export const contributeView = {
           <li><strong>مقطع قصير:</strong> من 3 إلى 6 ثوان، إشارة واحدة فقط في المقطع.</li>
           <li><strong>خلفية بسيطة:</strong> حائط سادة، وإضاءة أمامك لا خلفك.</li>
           <li><strong>الجسم واضح:</strong> اليدان والوجه داخل الإطار، والهاتف ثابت أفقياً.</li>
-          <li><strong>الكلمة مكتوبة:</strong> اذكر الكلمة العربية التي تعبّر عنها الإشارة، وهل هي من اللغة المغربية.</li>
+          <li><strong>الكلمة مكتوبة:</strong> اذكر الكلمة العربية التي تعبّر عنها الإشارة، وهل هي من اللغة المغربية، وأي منطقة تستعملها.</li>
           <li><strong>بلا موسيقى أو كتابة على الشاشة:</strong> المقطع للإشارة فقط.</li>
         </ol>
       </section>
 
       <section class="card">
-        <h2>أين يذهب المقطع</h2>
-        <p class="small">لا يوجد خادم لرفع الملفات في هذه النسخة، ولن نُدّعي غير ذلك. الطريق الحقيقي اليوم:</p>
+        <h2>لماذا عبر GitHub، ولا رفع مباشر</h2>
+        <p class="small">هذه المنصة بلا خادم وبلا حسابات: لا نخزّن ملفاتك، ولا نطلب بريدك، ولا نستقبل مقاطع داخل الموقع. الرفع المباشر يحتاج خادماً وتخزيناً ومراجعة، ولا يوجد أي منها الآن. لذلك الطريق الصادق هو GitHub، وهو نفس مكان الكود:</p>
         <ol class="steps">
-          <li>افتح مسألة (issue) على GitHub بالكلمة التي تريد إضافتها.</li>
+          <li>افتح مسألة (issue) بالكلمة التي تريد إضافتها.</li>
           <li>أرفق المقطع في المسألة مباشرة.</li>
           <li>يُراجع المقطع، ثم يُضاف إلى <span class="kbd">data/dictionary.json</span> ويُرفع داخل المستودع، فيظهر في القاموس وفي قسم «الكلام إلى الإشارة».</li>
         </ol>
@@ -273,7 +324,7 @@ export const contributeView = {
         </div>
         <div class="field">
           <label for="c-note">ملاحظة (اختياري)</label>
-          <textarea id="c-note" placeholder="هل الإشارة من لغة الإشارة المغربية؟ هل لها معنى مختلف في منطقة أخرى؟"></textarea>
+          <textarea id="c-note" placeholder="هل الإشارة من لغة الإشارة المغربية؟ في أي منطقة؟ هل لها معنى مختلف في مكان آخر؟"></textarea>
         </div>
         <button class="btn" id="c-send" type="button">افتح مسألة على GitHub</button>
         <p class="tiny muted" style="margin-top:8px">يُفتح GitHub في تبويب جديد ويُملأ النموذج. لا يُرسَل شيء قبل أن تضغط أنت «Submit».</p>
@@ -282,7 +333,7 @@ export const contributeView = {
       <section class="card">
         <h2>مساهمة في الكود</h2>
         <p class="small">الموقع كله ملفات ثابتة: HTML وCSS وJavaScript بلا إطار عمل وبلا خطوة بناء. اقرأ <a href="${REPO}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING</a>، ثم افتح Pull Request.</p>
-        <p class="small muted">أمثلة على ما نحتاجه: قواعد تعرف على إشارات جديدة، تحسين نطق الدارجة، عبارات طوارئ إضافية، وتصحيح أخطاء في المداخل.</p>
+        <p class="small muted">أمثلة على ما نحتاجه: مقاطع إشارات مغربية حقيقية، قواعد لأوضاع يد إضافية، تحسين نطق الدارجة، عبارات طوارئ إضافية، وتصحيح أخطاء في المداخل.</p>
       </section>
     `;
   },

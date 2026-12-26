@@ -78,3 +78,40 @@ export function githubIssueUrl(title, body, labels = []) {
   if (labels.length) params.set('labels', labels.join(','));
   return `${REPO}/issues/new?${params.toString()}`;
 }
+
+/**
+ * رسم تخطيطي لوضع اليد (شكل الأصابع فقط).
+ * هذا ليس مقطعاً تعليمياً ولا صورة إشارة: الوضع الثابت يمكن رسمه،
+ * أما الحركة فتحتاج فيديو حقيقياً.
+ */
+export function handDiagram(pose = {}) {
+  const { thumb = 'out', fingers = [1, 1, 1, 1], spread = 'wide', motion = null } = pose;
+  const xs = spread === 'tight' ? [49, 58, 67, 76]
+    : spread === 'v' ? [38, 68, 78, 86]
+    : [37, 52, 71, 86];
+
+  const fingerPaths = fingers.map((extended, i) => {
+    const x = xs[i];
+    if (extended) return `<line x1="${x}" y1="72" x2="${x}" y2="28"/>`;
+    const bend = i < 2 ? 7 : -7;
+    return `<path d="M ${x} 72 L ${x} 61 Q ${x} 55 ${x + bend} 55"/>`;
+  }).join('');
+
+  const thumbs = {
+    out: '<path d="M 34 96 Q 22 92 14 82"/>',
+    up: '<path d="M 34 92 Q 25 78 25 60"/>',
+    in: '<path d="M 36 100 Q 48 98 56 92"/>',
+    touch: '<path d="M 36 98 Q 26 78 37 60"/>'
+  };
+  const thumbPath = thumbs[thumb] || thumbs.out;
+
+  const arrows = motion === 'wave'
+    ? '<path d="M 12 46 l -6 7 6 7"/><path d="M 108 46 l 6 7 -6 7"/>'
+    : '';
+
+  return `<svg viewBox="0 0 120 132" role="img" aria-label="رسم تخطيطي لشكل اليد">
+    <rect x="32" y="68" width="56" height="50" rx="16" fill="#E4EFEC" stroke="#0E5C55" stroke-width="2"/>
+    <g fill="none" stroke="#0E5C55" stroke-width="8" stroke-linecap="round">${fingerPaths}${thumbPath}</g>
+    <g fill="none" stroke="#B9791A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${arrows}</g>
+  </svg>`;
+}

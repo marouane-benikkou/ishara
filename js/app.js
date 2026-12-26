@@ -4,7 +4,7 @@
 
 import { classifyHand, Stabilizer, WaveDetector } from './recognizer.js';
 import { createHandTracker, openCamera, closeCamera } from './tracker.js';
-import { esc, toast, speakOrWarn, voiceChip, REPO, githubIssueUrl } from './ui.js';
+import { esc, toast, speakOrWarn, voiceChip, REPO, githubIssueUrl, handDiagram } from './ui.js';
 import { data, loadData, signById, findWord } from './store.js';
 import { dictionaryView, emergencyView, learnView, contributeView } from './views.js';
 
@@ -77,8 +77,10 @@ const homeView = {
     return `
       <section class="hero">
         <h1>إشارة</h1>
-        <p>منصة مفتوحة للغة الإشارة المغربية: الكاميرا تقرأ إشارتك وتكتبها وتنطقها بالدارجة، والكلام يتحوّل إلى إشارة من القاموس. عبارات المستشفى والشرطة والإدارة تعمل دائماً، حتى بلا اتصال.</p>
+        <p>منصة مفتوحة للغة الإشارة المغربية: قاموس يبنيه المجتمع بمقاطع حقيقية، وعبارات مستشفى وشرطة وإدارة تعمل دون اتصال، وتعرف بالكاميرا على عشرة أوضاع يد تُكتب وتُنطق.</p>
       </section>
+
+      <div class="notice warn small"><strong>بصراحة:</strong> الكاميرا تتعرف على <strong>أوضاع يد عامة</strong> (كف مفتوح، قبضة، إبهام لأعلى…)، وليست مترجماً للغة الإشارة المغربية. الإشارات المغربية الحقيقية مكانها القاموس، بمقاطع من ناس يعرفونها.</div>
 
       <div class="action-cards">
         <a class="action-card" href="#/translate">
@@ -86,19 +88,19 @@ const homeView = {
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.6A2.6 2.6 0 0 1 5.6 6h1.1a2 2 0 0 0 1.7-.97l.4-.66A1.6 1.6 0 0 1 10.2 3.6h3.6a1.6 1.6 0 0 1 1.4.77l.4.66A2 2 0 0 0 17.3 6h1.1A2.6 2.6 0 0 1 21 8.6v8.8A2.6 2.6 0 0 1 18.4 20H5.6A2.6 2.6 0 0 1 3 17.4V8.6Z"/><circle cx="12" cy="12.8" r="3.6"/></svg>
           </span>
           <h2>من الإشارة إلى الكلام</h2>
-          <p>افتح الكاميرا، اعرض إشارتك، واحصل على الكلمة نصاً وصوتاً.</p>
+          <p>افتح الكاميرا، اعرض وضع يد من القائمة، واحصل على الكلمة نصاً وصوتاً.</p>
         </a>
         <a class="action-card" href="#/translate">
           <span class="ac-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.8a7.4 7.4 0 0 1-7.4 7.4H8.2L4 22.5v-4.2A7.4 7.4 0 0 1 12.6 4.4 7.4 7.4 0 0 1 20 11.8Z"/><path d="M9 10.6h6M9 13.6h3.6"/></svg>
           </span>
           <h2>من الكلام إلى الإشارة</h2>
-          <p>اكتب أو انطق جملة، وشاهد إشاراتها من القاموس.</p>
+          <p>اكتب أو انطق جملة، وشاهد مقاطع إشاراتها من القاموس إن وُجدت.</p>
         </a>
       </div>
 
       <div class="stat-strip">
-        <div class="stat"><b>${signCount}</b><span>إشارة مدعومة بالكاميرا</span></div>
+        <div class="stat"><b>${signCount}</b><span>وضع يد تتعرف عليه الكاميرا</span></div>
         <div class="stat"><b>${wordCount}</b><span>كلمة في القاموس</span></div>
         <div class="stat"><b>${phraseCount}</b><span>عبارة طوارئ</span></div>
         <div class="stat"><b>${withVideo}</b><span>فيديو مساهم به</span></div>
@@ -106,14 +108,16 @@ const homeView = {
 
       <div class="card">
         <h2>ما يعمل اليوم، وما لا يعمل</h2>
-        <p class="small">لا يوجد قاموس عمومي كامل للغة الإشارة المغربية، ولا مجموعة بيانات عامة يمكن تدريب مترجم عليها. لذلك لا تدّعي «إشارة» أنها تترجم لغة الإشارة المغربية كلها. هذا ما هو حقيقي الآن:</p>
+        <p class="small">هذه المنصة ليست مترجماً للغة الإشارة المغربية، ولن تدّعي ذلك. هذا ما هو حقيقي الآن:</p>
         <ul class="small">
-          <li><strong>يعمل:</strong> التعرف على ${signCount} إشارات محددة بالكاميرا، على شكل اليد وحركتها، وهي معروضة بالاسم في قسم الترجمة.</li>
-          <li><strong>يعمل:</strong> عبارات الطوارئ والمستشفى والإدارة، نصاً وصوتاً، بلا كاميرا وبلا اتصال.</li>
-          <li><strong>يعمل:</strong> قاموس حقيقي بمداخل وخانات فيديو، والبحث فيه، وعرض الكلمة إشارةً إن وُجد مقطع مساهم به.</li>
-          <li><strong>لا يعمل بعد:</strong> ترجمة جملة كاملة من الإشارة إلى العربية. كل إشارة تُقرأ منفردة، والجملة تُبنى كلمة كلمة.</li>
-          <li><strong>لا يعمل بعد:</strong> فيديو لأي كلمة في القاموس. كل المداخل مكتوب عليها «بانتظار مساهمة» لأن أحداً لم يساهم بعد بمقاطع حقيقية.</li>
+          <li><strong>يعمل:</strong> التعرف بالكاميرا على ${signCount} أوضاع يد عامة (كف مفتوح، قبضة، إبهام لأعلى، سبابة واحدة…) من شكل اليد وحركتها، وتحويلها إلى كلمة نصاً وصوتاً.</li>
+          <li><strong>يعمل:</strong> عبارات الطوارئ والمستشفى والشرطة والإدارة، نصاً وصوتاً، بلا كاميرا وبلا اتصال.</li>
+          <li><strong>يعمل:</strong> قاموس بـ${wordCount} كلمة، بحث وتصنيف، وخانة مقطع لكل كلمة.</li>
+          <li><strong>يعمل:</strong> مصادر عمومية حقيقية لتعلّم لغة الإشارة المغربية، في <a href="#/learn">قسم تعلّم</a>.</li>
+          <li><strong>لا يعمل:</strong> ترجمة لغة الإشارة المغربية. الأوضاع العشرة أوضاع عامة وليست إشارات مغربية موثقة، والتطبيق لا يفهم الإشارات المغربية الحقيقية.</li>
+          <li><strong>لا يعمل:</strong> فيديو لأي كلمة: ${withVideo} من ${wordCount}. والوصف النصي لا يعلّم حركة، لذلك لا نكتب وصفاً بدل الفيديو.</li>
         </ul>
+        <p class="small muted">توجد اليوم مصادر عمومية للغة الإشارة المغربية — قاموس جامعي بمكناس، ومجموعة بيانات MoSL بـ2199 مقطعاً — وليست هنا بعد، وليست مترجماً عاماً. روابطها في <a href="#/learn">تعلّم</a>.</p>
         <div class="row" style="margin-top:8px">
           <a class="btn small" href="#/translate">جرّب الكاميرا</a>
           <a class="btn small secondary" href="#/contribute">ساهم بإشارة</a>
@@ -183,7 +187,8 @@ const translateView = {
       ${voiceChip()}
 
       <section class="card" id="panel-cam">
-        <h2>1 · من الإشارة إلى الكلام</h2>
+        <h2>1 · ما تتعرف عليه الكاميرا</h2>
+        <p class="small">عشرة أوضاع يد عامة يقرؤها التطبيق من شكل اليد وحركتها، ويكتب الكلمة المرتبطة بها في التطبيق وينطقها. هي أوضاع عامة <strong>وليست إشارات مغربية موثقة</strong>: لا يوجد مصدر يثبت أن هذه الأوضاع بعينها إشارات في لغة الإشارة المغربية، ولهذا لا نسميها إشارات.</p>
         <div class="cam-wrap">
           <video id="cam-video" playsinline muted></video>
           <canvas id="cam-canvas" width="640" height="480"></canvas>
@@ -201,7 +206,7 @@ const translateView = {
         </div>
 
         <div class="recognized" id="result" hidden>
-          <span class="tiny muted">آخر إشارة</span>
+          <span class="tiny muted">الكلمة الأخيرة</span>
           <span class="word" id="result-word">—</span>
           <span class="hint" id="result-hint"></span>
           <div class="hold-bar"><i id="hold-fill"></i></div>
@@ -222,25 +227,26 @@ const translateView = {
         </div>
 
         <hr class="hr">
-        <h3>الإشارات المدعومة الآن (${signs.length})</h3>
-        <p class="small muted">هذه كل الإشارات التي يتعرّف عليها التطبيق. ما ليس في هذه القائمة لا يُتعرَّف عليه، ولو كان إشارة مغربية صحيحة.</p>
+        <h3>ما تتعرف عليه الكاميرا الآن (${signs.length})</h3>
+        <p class="small muted">ما ليس في هذه القائمة لا يُتعرَّف عليه، ولو كان إشارة مغربية صحيحة. الرسم يبيّن شكل الأصابع فقط وليس مقطعاً تعليمياً؛ الحركة تحتاج فيديو.</p>
         <ul class="support-list">
           ${signs.map((s, i) => `
             <li>
               <span class="num" aria-hidden="true">${i + 1}</span>
+              <span class="pose-diagram" aria-hidden="true">${handDiagram(s.pose)}</span>
               <span>
-                <b>${esc(s.ar)} ← ${esc(s.meaning)}</b>
+                <b>${esc(s.ar)} → «${esc(s.meaning)}»</b>
                 <small>${esc(s.hand)}</small>
                 ${s.hint ? `<small class="hintline">${esc(s.hint)}</small>` : ''}
               </span>
             </li>`).join('')}
         </ul>
-        <p class="tiny muted" style="margin-top:10px">التعرف يقرأ شكل اليد وحركتها، ويطلب تثبيت الإشارة نصف ثانية قبل أن يعلنها. إن كان الوضع غير واضح لا يُعلن شيئاً.</p>
+        <p class="tiny muted" style="margin-top:10px">التعرف يقرأ شكل اليد وحركتها، ويطلب تثبيت الوضع نصف ثانية قبل أن يعلنه. إن كان الوضع غير واضح لا يعلن شيئاً.</p>
       </section>
 
       <section class="card" id="panel-text">
-        <h2>2 · من الكلام إلى الإشارة</h2>
-        <p class="small">اكتب كلمة أو جملة. لكل كلمة في القاموس نعرض مقطعها إن وُجد. وإن لم يوجد مقطع نقول ذلك بصراحة وندعوك للمساهمة.</p>
+        <h2>2 · من الكلام إلى إشارة من القاموس</h2>
+        <p class="small">اكتب كلمة أو جملة. لكل كلمة في القاموس نعرض مقطعها إن وُجد. لا يوجد اليوم أي مقطع، فكل كلمة تُعرض بـ«بانتظار مساهمة» مع رابط للمساهمة — ولا نضع رسماً متحركاً مكان الفيديو.</p>
         <div class="field">
           <label for="tts-input">النص</label>
           <textarea id="tts-input" placeholder="مثال: مرحبا، أنا مريض وأحتاج طبيبا">مرحبا، أنا مريض وأحتاج طبيبا</textarea>
@@ -319,7 +325,7 @@ const translateView = {
       if (!out) {
         if (cam.lastUI !== 'unclear') {
           cam.lastUI = 'unclear';
-          setState('يد موجودة، لكن الوضع ليس من الإشارات المدعومة', 'warn');
+          setState('يد موجودة، لكن الوضع ليس من الأوضاع العشرة', 'warn');
           holdFill.style.width = '0%';
         }
         return;
@@ -331,7 +337,7 @@ const translateView = {
       } else if (sign) {
         if (cam.lastUI !== out.id) {
           cam.lastUI = out.id;
-          setState(`جارٍ التحقق: ${sign.ar} — احتفظ بالإشارة`, 'live');
+          setState(`جارٍ التحقق: ${sign.ar} — احتفظ بالوضع`, 'live');
         }
       }
     }
@@ -342,10 +348,10 @@ const translateView = {
       setState(`تم التعرف: ${sign.ar}`, 'live');
       let extra = hint;
       if (practiceTarget && practiceTarget === sign.id) {
-        extra = 'أحسنت، هذا هو المطلوب في التمرين.';
+        extra = `أحسنت: ${sign.ar} → «${sign.meaning}»، وهو المطلوب في التمرين.`;
       } else if (practiceTarget) {
         const target = signById(practiceTarget);
-        extra = `المطلوب في التمرين: ${target ? target.meaning : ''}`;
+        extra = `المطلوب في التمرين: وضع «${target ? target.ar : ''}» أي «${target ? target.meaning : ''}»`;
       }
       showResult(sign.meaning, extra);
       speakOrWarn(sign.meaning);
@@ -379,7 +385,7 @@ const translateView = {
           canvas,
           onResult: onFrame,
           onStatus: (s, detail) => {
-            if (s === 'model-ready') setState('جاهز: اعرض إشارة من القائمة', 'live');
+            if (s === 'model-ready') setState('جاهز: اعرض وضعاً من القائمة', 'live');
             if (s === 'fallback-cpu') console.info('[ishara] GPU غير متاح، تم الرجوع إلى CPU');
             if (s === 'error') setState('توقف تتبع اليد: ' + (detail || ''), 'err');
           }
@@ -461,7 +467,7 @@ const translateView = {
       if (target) {
         const note = document.createElement('div');
         note.className = 'notice info small';
-        note.innerHTML = `تمرين: المطلوب إشارة <strong>${esc(target.ar)}</strong> (${esc(target.meaning)}). ${esc(target.hand)}`;
+        note.innerHTML = `تمرين: المطلوب وضع <strong>${esc(target.ar)}</strong> أي «${esc(target.meaning)}». ${esc(target.hand)}`;
         root.querySelector('#panel-cam').prepend(note);
       }
     }
@@ -562,11 +568,9 @@ async function boot() {
   window.addEventListener('hashchange', route);
   route();
 
-  if (new URLSearchParams(location.search).has('selftest')) {
-    const { runSelfTest } = await import('./selftest.js');
-    window.__isharaSelfTest = () => runSelfTest();
-    console.info('[ishara] self-test available at window.__isharaSelfTest()');
-  }
+  const { runSelfTest, checkData } = await import('./selftest.js');
+  window.__isharaSelfTest = () => runSelfTest();
+  window.__isharaDataCheck = () => checkData(data);
 }
 
 boot();

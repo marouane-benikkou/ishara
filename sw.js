@@ -1,6 +1,6 @@
 /* إشارة — عامل الخدمة: يجعل الطوارئ والقاموس والدروس تعمل دون اتصال. */
 
-const VERSION = 'ishara-v1';
+const VERSION = 'ishara-v2';
 const CORE_CACHE = `${VERSION}-core`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 

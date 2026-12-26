@@ -134,9 +134,9 @@ export function runSelfTest() {
       expect: 'no'
     },
     {
-      name: 'سبابة مرفوعة (أنا)',
+      name: 'سبابة واحدة (واحد)',
       hand: buildHand({ curl: { index: 0, middle: 1, ring: 1, pinky: 1 }, thumb: 'in', angles: { index: -6 } }),
-      expect: 'me'
+      expect: 'one'
     },
     {
       name: 'علامة النصر (اثنان)',
@@ -222,6 +222,94 @@ function motionTests() {
     if (r && r.progress >= 1) flickerEmits++;
   });
   out.push({ name: 'التثبيت: الإشارة المتقطعة لا تُعلن', expect: 0, got: flickerEmits, pass: flickerEmits === 0 });
+
+  return out;
+}
+
+
+/* ------------------------------------------------------------------ */
+/* فحص اتساق البيانات: يمنع أن يعلّم درسٌ رقماً ويرسل التمرين لكلمة أخرى */
+
+const norm = (t) => String(t || '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+
+/**
+ * @param {{signs:object, dict:object, lessons:object}} data
+ * @returns {Array<{name:string, ok:boolean, detail?:string}>}
+ */
+export function checkData(data) {
+  const out = [];
+  const signs = (data.signs && data.signs.signs) || [];
+  const entries = (data.dict && data.dict.entries) || [];
+  const lessons = (data.lessons && data.lessons.lessons) || [];
+  const signIds = new Set(signs.map((s) => s.id));
+  const wordIds = new Set(entries.map((e) => e.id));
+
+  // 1) كل كلمة مرتبطة بوضع موجود فعلاً
+  const brokenLinks = entries.filter((e) => e.sign && !signIds.has(e.sign));
+  out.push({
+    name: 'كل كلمة مرتبطة بوضع يد موجود',
+    ok: brokenLinks.length === 0,
+    detail: brokenLinks.map((e) => `${e.ar} → ${e.sign}`).join('، ')
+  });
+
+  // 2) كل خطوة كلمة في الدروس موجودة في القاموس
+  const missingWords = [];
+  lessons.forEach((l) => l.steps.forEach((st) => {
+    if (st.type === 'word' && !wordIds.has(st.id)) missingWords.push(`${l.ar}: ${st.id}`);
+  }));
+  out.push({
+    name: 'كل كلمة في الدروس موجودة في القاموس',
+    ok: missingWords.length === 0,
+    detail: missingWords.join('، ')
+  });
+
+  // 3) كل تمرين يشير إلى وضع موجود
+  const missingSigns = [];
+  lessons.forEach((l) => l.steps.forEach((st) => {
+    if (st.type === 'practice' && !signIds.has(st.sign)) missingSigns.push(`${l.ar}: ${st.sign}`);
+  }));
+  out.push({
+    name: 'كل تمرين يشير إلى وضع يد موجود',
+    ok: missingSigns.length === 0,
+    detail: missingSigns.join('، ')
+  });
+
+  // 4) التمرين والكلمة في الدرس نفسه يعنيان الشيء نفسه (خلل درس الأرقام السابق)
+  const mismatches = [];
+  lessons.forEach((l) => {
+    l.steps.filter((st) => st.type === 'practice').forEach((st) => {
+      const sign = signs.find((s) => s.id === st.sign);
+      const word = entries.find((e) => e.sign === st.sign && l.steps.some((w) => w.type === 'word' && w.id === e.id));
+      if (!sign) return;
+      if (!word) {
+        mismatches.push(`${l.ar}: تمرين «${sign.ar}» بلا كلمة تقابله في الدرس`);
+        return;
+      }
+      if (norm(sign.meaning) !== norm(word.ar)) {
+        mismatches.push(`${l.ar}: التمرين يعطي «${sign.meaning}» والدرس يعلّم «${word.ar}»`);
+      }
+    });
+  });
+  out.push({
+    name: 'التمرين والكلمة يعنيان الشيء نفسه في كل درس',
+    ok: mismatches.length === 0,
+    detail: mismatches.join('، ')
+  });
+
+  // 5) كل وضع له كلمة واحدة على الأقل في القاموس
+  const orphan = signs.filter((s) => !entries.some((e) => e.sign === s.id));
+  out.push({
+    name: 'كل وضع يد مرتبط بكلمة في القاموس',
+    ok: orphan.length === 0,
+    detail: orphan.map((s) => s.ar).join('، ')
+  });
+
+  // 6) الوصف النصي ليس فيديو: كل مدخل بلا فيديو يجب أن يكون معلَّماً كذلك في الواجهة
+  const noVideo = entries.filter((e) => !e.video).length;
+  out.push({
+    name: `مداخل بلا فيديو: ${noVideo} من ${entries.length} (تُعلَّم في الواجهة بـ«بانتظار مساهمة»)`,
+    ok: true
+  });
 
   return out;
 }
