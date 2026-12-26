@@ -1,6 +1,6 @@
 /* إشارة — عامل الخدمة: يجعل الطوارئ والقاموس والدروس تعمل دون اتصال. */
 
-const VERSION = 'ishara-v2';
+const VERSION = 'ishara-v3';
 const CORE_CACHE = `${VERSION}-core`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
@@ -91,17 +91,20 @@ async function cacheFirst(request, cacheName) {
   return res;
 }
 
-async function networkFirst(request) {
+/*
+ * الكود والبيانات تتغير مع بعضها، فلا يجوز أن تُقدَّم نسخة قديمة من
+ * data/lessons.json مع نسخة جديدة من js/app.js. لذلك: الشبكة أولاً لكل
+ * شيء من نفس الموقع (مع الرجوع إلى المخزَّن عند انقطاع الاتصال)،
+ * والمخزَّن أولاً لملفات النموذج الكبيرة التي لا تتغير.
+ */
+async function networkFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
   try {
     const res = await fetch(request);
-    if (res && res.ok) {
-      const cache = await caches.open(CORE_CACHE);
-      cache.put(request, res.clone());
-    }
+    if (res && res.ok && res.type === 'basic') cache.put(request, res.clone());
     return res;
   } catch (err) {
-    const cache = await caches.open(CORE_CACHE);
-    const hit = await cache.match(request) || await cache.match(url('./index.html'));
+    const hit = await cache.match(request);
     if (hit) return hit;
     throw err;
   }
@@ -110,14 +113,23 @@ async function networkFirst(request) {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
-  const sameOrigin = new URL(request.url).origin === self.location.origin;
-  if (!sameOrigin) return; // GitHub، الخطوط الخارجية: لا نتدخل
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return; // GitHub، خطوط خارجية: لا نتدخل
 
   if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(request));
+    event.respondWith(networkFirst(request, CORE_CACHE).catch(async () => {
+      const cache = await caches.open(CORE_CACHE);
+      return (await cache.match(request)) || (await cache.match(url('./index.html'))) || Response.error();
+    }));
     return;
   }
-  event.respondWith(cacheFirst(request, CORE_CACHE).catch(async () => {
-    return cacheFirst(request, RUNTIME_CACHE);
-  }));
+
+  // ملفات النموذج و WASM: كبيرة وثابتة، تُخدَم من المخزَّن.
+  if (url.pathname.includes('/vendor/mediapipe/')) {
+    event.respondWith(cacheFirst(request, RUNTIME_CACHE).catch(() => cacheFirst(request, CORE_CACHE)));
+    return;
+  }
+
+  // الباقي (الصفحات، الأنماط، السكربتات، البيانات): الشبكة أولاً، ثم المخزَّن.
+  event.respondWith(networkFirst(request, CORE_CACHE));
 });
